@@ -54,17 +54,25 @@ VPC: `timecapsule-dev-vpc`, `10.16.0.0/16`. Подсети не пересека
 
 ![Маршруты public-rt](screenshots/03-public-rt.png)
 
+*Маршруты public-rt.*
+
 В `public-rt` локальный маршрут `10.16.0.0/16` и маршрут `0.0.0.0/0` через Internet Gateway находятся в состоянии `Active`.
 
 ![Связи public-rt с подсетями](screenshots/03-public-associations.png)
+
+*Связи public-rt с подсетями.*
 
 С `public-rt` явно связаны `public-a` (`10.16.0.0/24`) и `public-b` (`10.16.1.0/24`).
 
 ![Маршруты private-rt](screenshots/03-private-rt.png)
 
+*Маршруты private-rt.*
+
 В `private-rt` есть только локальный маршрут `10.16.0.0/16`; маршрута `0.0.0.0/0` нет.
 
 ![Связи private-rt с подсетями](screenshots/03-private-associations.png)
+
+*Связи private-rt с подсетями.*
 
 С `private-rt` явно связаны `private-a` (`10.16.10.0/24`) и `private-b` (`10.16.11.0/24`).
 
@@ -88,25 +96,37 @@ VPC: `timecapsule-dev-vpc`, `10.16.0.0/16`. Подсети не пересека
 
 ![Правила bastion-sg](screenshots/04-bastion-sg.png)
 
+*Правила bastion-sg.*
+
 У `bastion-sg` видно одно входящее правило: SSH по TCP-порту 22.
 
 ![Источники правил bastion-sg](screenshots/04-bastion-sg-sources.png)
+
+*Источники правил bastion-sg.*
 
 Источник SSH-правила `bastion-sg` — мой внешний IP `/32`; сам адрес на снимке замаскирован.
 
 ![Правила web-sg](screenshots/04-web-sg.png)
 
+*Правила web-sg.*
+
 У `web-sg` видны два входящих правила: SSH по TCP-порту 22 и HTTP по TCP-порту 80.
 
 ![Источники правил web-sg](screenshots/04-web-sg-sources.png)
+
+*Источники правил web-sg.*
 
 Источники `web-sg`: `bastion-sg` для SSH и `0.0.0.0/0` для HTTP.
 
 ![Правила db-sg](screenshots/04-db-sg.png)
 
+*Правила db-sg.*
+
 У `db-sg` видны два входящих правила: PostgreSQL по TCP-порту 5432 и SSH по TCP-порту 22.
 
 ![Источники правил db-sg](screenshots/04-db-sg-sources.png)
+
+*Источники правил db-sg.*
 
 Источники `db-sg`: `web-sg` для PostgreSQL и `bastion-sg` для SSH.
 
@@ -122,17 +142,25 @@ VPC: `timecapsule-dev-vpc`, `10.16.0.0/16`. Подсети не пересека
 
 ![Настройки SSH на компьютере](screenshots/05-ssh-config.png)
 
+*Настройки SSH на компьютере.*
+
 В `C:\Users\golov\.ssh\config` настроены короткие имена `bastion`, `web` и `db`; приватный ключ остаётся на компьютере.
 
 ![Проверка подключений SSH](screenshots/05-ssh-checks.png)
+
+*Проверка подключений SSH.*
 
 Команды `ssh bastion hostname`, `ssh web hostname` и `ssh db hostname` вернули имена трёх экземпляров с кодом 0.
 
 ![Страница web-server](screenshots/05-web.png)
 
+*Страница web-server.*
+
 Страница web-server показывает имя `ip-10-16-0-152.eu-central-1.compute.internal` и приватный адрес `10.16.0.152`.
 
 ![Записанный вывод установки пакета без NAT](screenshots/05-db-dnf-timeout.png)
+
+*Записанный вывод установки пакета без NAT.*
 
 `dnf` на db-server не смог скачать метаданные Amazon Linux (`Curl error (28): Connection timed out`); после ожидания команда прервана `Ctrl+C`. Изображение составлено из [сохранённого вывода терминала](evidence/05-db-dnf-timeout.txt).
 
@@ -148,13 +176,19 @@ VPC: `timecapsule-dev-vpc`, `10.16.0.0/16`. Подсети не пересека
 
 ![Исходящий адрес db-server через NAT](screenshots/06-nat-egress.png)
 
+*Исходящий адрес db-server через NAT.*
+
 Вывод `curl https://checkip.amazonaws.com` на db-server совпадает с Elastic IP временного NAT Gateway.
 
 ![Маршрут Blackhole](screenshots/06-blackhole.png)
 
+*Маршрут Blackhole.*
+
 После удаления NAT Gateway маршрут `0.0.0.0/0` в `private-rt` находится в состоянии `Blackhole`.
 
 ![Удалённый NAT Gateway](screenshots/06-nat-deleted.png)
+
+*Удалённый NAT Gateway.*
 
 В списке NAT gateways временный шлюз находится в состоянии `Deleted`.
 
@@ -182,21 +216,31 @@ VPC: `timecapsule-dev-vpc`, `10.16.0.0/16`. Подсети не пересека
 
 ![Подключение psql с web-server](screenshots/07-psql.png)
 
+*Подключение psql с web-server.*
+
 Команда `psql` с web-server выводит версию PostgreSQL на db-server.
 
 ![Порт 5432 с web-server](screenshots/07-port-web.png)
+
+*Порт 5432 с web-server.*
 
 Проверка TCP/5432 с web-server показывает `open`.
 
 ![Порт 5432 с bastion](screenshots/07-port-bastion.png)
 
+*Порт 5432 с bastion.*
+
 Проверка TCP/5432 с bastion показывает `closed`.
 
 ![Нет исходящего доступа после удаления NAT](screenshots/07-no-nat-egress.png)
 
+*Нет исходящего доступа после удаления NAT.*
+
 После удаления NAT запрос `curl -m 5 https://github.com` с db-server завершается по тайм-ауту.
 
 ![Ресурсы TimeCapsule в Tag Editor](screenshots/07-tags.png)
+
+*Ресурсы TimeCapsule в Tag Editor.*
 
 В Tag Editor перечислены ресурсы с тегом `Project=timecapsule`.
 
@@ -242,6 +286,8 @@ Elastic IP `18.153.77.84` (`timecapsule-dev-app-eip`) привязан к app-se
 
 ![Приложение по Elastic IP](screenshots/09-app-eip.png)
 
+*Приложение по Elastic IP.*
+
 На снимке приложение открыто по Elastic IP `18.153.77.84`; после входа под исходной учётной записью ЛР2 видна капсула с вложением.
 
 ### Контрольный вопрос
@@ -266,9 +312,13 @@ Elastic IP `18.153.77.84` (`timecapsule-dev-app-eip`) привязан к app-se
 
 ![Запись db в Route 53](screenshots/11-route53.jpg)
 
+*Запись db в Route 53.*
+
 В Route 53 видны приватная зона и A-запись `db.timecapsule.internal` со значением `10.16.10.208`.
 
 ![TTL записи db в Route 53](screenshots/11-route53-ttl.jpg)
+
+*TTL записи db в Route 53.*
 
 Для записи `db.timecapsule.internal` задан TTL 60 секунд.
 
@@ -276,9 +326,13 @@ Elastic IP `18.153.77.84` (`timecapsule-dev-app-eip`) привязан к app-se
 
 ![DNS внутри VPC](screenshots/11-dig-app.png)
 
+*DNS внутри VPC.*
+
 Команда `dig` на app-server возвращает приватный IP db-server.
 
 ![DNS с компьютера](screenshots/11-nslookup-local.png)
+
+*DNS с компьютера.*
 
 Команда `nslookup` на домашнем компьютере не получает приватную запись VPC.
 
@@ -294,13 +348,19 @@ Elastic IP `18.153.77.84` (`timecapsule-dev-app-eip`) привязан к app-se
 
 ![Импорт базы через psql](screenshots/12-restore.png)
 
+*Импорт базы через psql.*
+
 Импорт прошёл без ошибок: 1 капсула, 3 пользователя и 2 уведомления, как в локальной базе ЛР2. На снимке — повторный прогон того же `timecapsule.sql` с app-server в транзакции `BEGIN … ROLLBACK`, чтобы снова получить вывод `psql -f`, не меняя перенесённые данные. После отката в базе по-прежнему `1 | 3 | 2`.
 
 ![Проверка health после переноса](screenshots/12-health.png)
 
+*Проверка health после переноса.*
+
 По Elastic IP `/health` отвечает `"db":"ok"`. В `.env` задано `DB_HOST=db.timecapsule.internal`, локальный PostgreSQL отключён (`disabled`, `inactive`), поэтому приложение работает только с db-server.
 
 ![Капсулы из ЛР2](screenshots/12-capsules.jpg)
+
+*Капсулы из ЛР2.*
 
 На главной странице видна капсула из ЛР2 с вложением, в подвале — `DB: db.timecapsule.internal`.
 
@@ -318,25 +378,37 @@ Elastic IP `18.153.77.84` (`timecapsule-dev-app-eip`) привязан к app-se
 
 ![Выпуск LR3 через deploy.sh](screenshots/13-deploy.png)
 
+*Выпуск LR3 через deploy.sh.*
+
 `deploy.sh` забрал коммит `f959fed`, проверил зависимости и таблицы в `db.timecapsule.internal` и перезагрузил PHP-FPM.
 
 ![Новая версия LR3](screenshots/13-lr3.png)
+
+*Новая версия LR3.*
 
 В подвале страницы по Elastic IP `18.153.77.84` видна метка `LR3`.
 
 ![Health при остановленной базе](screenshots/13-db-down.png)
 
+*Health при остановленной базе.*
+
 До остановки у db-server адрес `10.16.10.208`. После остановки `timecapsule-dev-db` в консоли `/health` отвечает `HTTP 500` с `"db":"error"` примерно через 5 с: столько длится `PDO::ATTR_TIMEOUT`. После запуска того же экземпляра приложение снова отвечает `"db":"ok"` без изменений на app-server; приватный IP остался `10.16.10.208`, а `db.timecapsule.internal` указывает на него же.
 
 ![Главная страница при остановленной базе](screenshots/13-db-down-page.png)
+
+*Главная страница при остановленной базе.*
 
 Главная страница при остановленной базе показывает ошибку 500 «Cannot connect to the database».
 
 ![Обновление db-server](screenshots/13-update.png)
 
+*Обновление db-server.*
+
 Через временный NAT db-server выходит в интернет с адресом `3.69.98.31` (EIP шлюза). `sudo dnf -y update` и `sudo dnf -y update --refresh` обновили метаданные репозиториев Amazon Linux 2023 и сообщили `Nothing to do`: пакеты уже были обновлены в задании 6.
 
 ![NAT для обслуживания](screenshots/13-nat-maintenance.jpg)
+
+*NAT для обслуживания.*
 
 На время обновления в NAT gateways был шлюз `timecapsule-dev-nat-a` (`nat-005428fe7522cb887`, `Available`, `3.69.98.31`) в `public-a`, а в `private-rt` — маршрут `0.0.0.0/0` на него. После обновления удалены маршрут, шлюз и `timecapsule-dev-nat-a-eip`.
 
@@ -356,6 +428,8 @@ Elastic IP `18.153.77.84` (`timecapsule-dev-app-eip`) привязан к app-se
 
 ![План сети TimeCapsule для ЛР3](architecture.svg)
 
+*План сети TimeCapsule для ЛР3.*
+
 [Версия схемы в PNG](architecture.png).
 
 Схема показывает пользователей, компьютер администратора и GitHub вне AWS; внутри региона eu-central-1 — VPC `10.16.0.0/16`, две зоны, четыре подсети, Internet Gateway, bastion, app-server, db-server, три Security Group, приватный DNS и временный NAT. Решение о размещении базы описано в [ADR-0002](adr/0002-database-placement.md).
@@ -366,9 +440,13 @@ Elastic IP `18.153.77.84` (`timecapsule-dev-app-eip`) привязан к app-se
 
 ![Elastic IPs после завершения](screenshots/final-eips.jpg)
 
+*Elastic IPs после завершения.*
+
 В Elastic IPs остался только `timecapsule-dev-app-eip` (`18.153.77.84`) — адрес app-server.
 
 ![NAT gateways после завершения](screenshots/final-nat.jpg)
+
+*NAT gateways после завершения.*
 
 В NAT gateways остался только удалённый `timecapsule-dev-nat-a` в состоянии `Deleted`; шлюзов `Available` нет.
 
