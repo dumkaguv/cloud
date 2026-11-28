@@ -155,7 +155,7 @@
 
 ```text
 aws: [ERROR]: An error occurred (AccessDenied) when calling the ListObjectsV2 operation:
-User: arn:aws:iam::274520456264:user/dumkaguv is not authorized to perform:
+User: arn:aws:iam::<account-id>:user/dumkaguv is not authorized to perform:
 s3:ListBucket on resource: "arn:aws:s3:::timecapsule-dev-uploads-dumkaguv"
 with an explicit deny in a resource-based policy
 ```
@@ -267,14 +267,14 @@ with an explicit deny in a resource-based policy
 
 ## Задание 8. Проверка прав через тестовую роль
 
-**Тестовая роль:** `timecapsule-dev-s3-tester` (`arn:aws:iam::274520456264:role/timecapsule-dev-s3-tester`) доверяет аккаунту `274520456264`; к ней прикреплена `timecapsule-dev-app-s3`, дополнительных inline-политик нет. Проверки выполнены до сокращения политики, с исходной версией `v1`. [Снимок карточки роли](screenshots/08-tester-role.png) показывает прикреплённую политику.
+**Тестовая роль:** `timecapsule-dev-s3-tester` (`arn:aws:iam::<account-id>:role/timecapsule-dev-s3-tester`) доверяет аккаунту `<account-id>`; к ней прикреплена `timecapsule-dev-app-s3`, дополнительных inline-политик нет. Проверки выполнены до сокращения политики, с исходной версией `v1`. [Снимок карточки роли](screenshots/08-tester-role.png) показывает прикреплённую политику.
 
 ![Тестовая роль с единственной политикой приложения](screenshots/08-tester-role.png)
 
 **`aws sts get-caller-identity` после `assume-role`:**
 
 ```text
-arn:aws:sts::274520456264:assumed-role/timecapsule-dev-s3-tester/lab4-verify
+arn:aws:sts::<account-id>:assumed-role/timecapsule-dev-s3-tester/lab4-verify
 ```
 
 На [снимке раннего прогона](screenshots/08-tester-identity.png) видна другая сессия той же роли с именем `lab4`; таблица ниже относится к повторной проверке 31.10 с именем `lab4-verify`.

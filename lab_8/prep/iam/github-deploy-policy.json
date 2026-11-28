@@ -1,0 +1,69 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "EcrLogin",
+      "Effect": "Allow",
+      "Action": "ecr:GetAuthorizationToken",
+      "Resource": "*"
+    },
+    {
+      "Sid": "EcrPushToAppRepoOnly",
+      "Effect": "Allow",
+      "Action": [
+        "ecr:BatchCheckLayerAvailability",
+        "ecr:InitiateLayerUpload",
+        "ecr:UploadLayerPart",
+        "ecr:CompleteLayerUpload",
+        "ecr:PutImage",
+        "ecr:BatchGetImage",
+        "ecr:DescribeImages"
+      ],
+      "Resource": "arn:aws:ecr:eu-central-1:<ACCOUNT_ID>:repository/timecapsule-dev-app"
+    },
+    {
+      "Sid": "TaskDefinitionsHaveNoResourceLevelPermissions",
+      "Effect": "Allow",
+      "Action": ["ecs:RegisterTaskDefinition", "ecs:DescribeTaskDefinition"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DeployAppService",
+      "Effect": "Allow",
+      "Action": ["ecs:UpdateService", "ecs:DescribeServices"],
+      "Resource": "arn:aws:ecs:eu-central-1:<ACCOUNT_ID>:service/timecapsule-dev-cluster/timecapsule-dev-service"
+    },
+    {
+      "Sid": "RunSchemaMigrationTask",
+      "Effect": "Allow",
+      "Action": "ecs:RunTask",
+      "Resource": "arn:aws:ecs:eu-central-1:<ACCOUNT_ID>:task-definition/timecapsule-dev-app:*",
+      "Condition": {
+        "ArnEquals": { "ecs:cluster": "arn:aws:ecs:eu-central-1:<ACCOUNT_ID>:cluster/timecapsule-dev-cluster" }
+      }
+    },
+    {
+      "Sid": "WatchMigrationTask",
+      "Effect": "Allow",
+      "Action": "ecs:DescribeTasks",
+      "Resource": "arn:aws:ecs:eu-central-1:<ACCOUNT_ID>:task/timecapsule-dev-cluster/*"
+    },
+    {
+      "Sid": "TagTasksOnRunTask",
+      "Effect": "Allow",
+      "Action": "ecs:TagResource",
+      "Resource": "*",
+      "Condition": { "StringEquals": { "ecs:CreateAction": ["RunTask", "RegisterTaskDefinition"] } }
+    },
+    {
+      "Sid": "PassOnlyTheTwoTaskRolesToEcs",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": [
+        "arn:aws:iam::<ACCOUNT_ID>:role/timecapsule-dev-ecs-execution-role",
+        "arn:aws:iam::<ACCOUNT_ID>:role/timecapsule-dev-ecs-task-role"
+      ],
+      "Condition": { "StringEquals": { "iam:PassedToService": "ecs-tasks.amazonaws.com" } }
+    }
+  ]
+}
